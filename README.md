@@ -62,6 +62,19 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Conventional commits; generated code s
 
 [MIT](./LICENSE) © 2026 Aliaksandr Tsviatkou
 
+## Honest assessment
+
+> From the v2 self-critical analysis. Scores use **Gap · Value · Moat · Time-to-revenue · Risk** (for Risk, **higher = safer**). Prior art is named deliberately — "no competitor" is almost never true.
+
+**Scores:** Gap 3 · Value 3 · Moat 3 · TTR 3 · Risk 3
+
+- **Prior art / competition.** WireMock / Pact / Microcks are generic. The asset is curated SAP fixtures.
+- **True differentiator.** The curated (synthetic) SAP-backend fixture library + contract testing across boundaries.
+- **Kill criterion.** If teams keep hand-rolling WireMock stubs, the fixture library isn't compelling enough.
+- **Verdict.** **OSS + fixtures.** Keep all fixtures synthetic/generic — never customer or internal payloads.
+
+See the full landscape, go-to-market and the **IP / conflict-of-interest** discussion in [sap-commerce-general-ideas-for-startup.md](https://github.com/AlexTsvetkov/sap-commerce-ideas-for-projects/blob/main/ideas-for-startup/sap-commerce-general-ideas-for-startup.md).
+
 ---
 
 *Part of a backend tooling suite for SAP Commerce Cloud. See [`commerce-mcp`](https://github.com/AlexTsvetkov/commerce-mcp) for the AI-native flagship.*
