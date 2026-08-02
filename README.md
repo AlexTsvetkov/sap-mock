@@ -2,6 +2,8 @@
 
 **SAP-backend contract-mock and contract-testing service — realistic, stateful fixtures for CPQ/CPS/S4/CRM so you can develop and test offline.**
 
+**🌐 Live site: https://alextsvetkov.github.io/sap-mock/**
+
 > ⚠️ **Status:** early scaffold. The core abstraction, a starter implementation and tests are real; this is a foundation to build on, not a finished product. See [Roadmap](#roadmap).
 
 **Stack:** Node 20 + TypeScript.
