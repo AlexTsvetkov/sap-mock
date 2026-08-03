@@ -69,6 +69,79 @@
   </div>
 </section>
 
+<section>
+  <div class="wrap">
+    <h2>Usage example</h2>
+    <p class="lead">Distilled from the runnable <span class="k">examples/</span> tutorials. The output below is the real captured stdout.</p>
+    <h3>Register stubs (exact + :param) and handle requests</h3>
+    <pre><code>import { MockServer } from "sap-mock";
+
+const server = new MockServer();
+server
+  .stub({ id: "health", when: { method: "GET", path: "/health" },
+          respond: { status: 200, body: { status: "UP" } } })
+  .stub({ id: "get-order", when: { method: "GET", path: "/orders/:id" },
+          respond: { status: 200, body: { kind: "order" } } });
+
+const health = server.handle({ method: "GET", path: "/health" });
+console.log("GET /health -&gt;", health.status, JSON.stringify(health.body));
+
+const order = server.handle({ method: "GET", path: "/orders/4711" });
+console.log("GET /orders/4711 -&gt;", order.status, JSON.stringify(order.body));
+
+// no stub matches -&gt; built-in 404
+const miss = server.handle({ method: "GET", path: "/nope" });
+console.log("GET /nope -&gt;", miss.status, JSON.stringify(miss.body));</code></pre>
+    <p class="lead">Output:</p>
+    <pre>GET /health -&gt; 200 {"status":"UP"}
+GET /orders/4711 -&gt; 200 {"kind":"order"}
+GET /nope -&gt; 404 {"error":"no stub matched","method":"GET","path":"/nope"}</pre>
+    <h3>Stateful POST-then-GET + verify()</h3>
+    <pre><code>import { MockServer, PARAMS_KEY, type MockRequest, type MockResponse } from "sap-mock";
+
+const server = new MockServer();
+const ORDERS_KEY = "orders";
+
+server
+  .stub({
+    id: "create-order",
+    when: { method: "POST", path: "/orders" },
+    respond: (req: MockRequest, state: Map&lt;string, unknown&gt;): MockResponse =&gt; {
+      const store = (state.get(ORDERS_KEY) as Map&lt;string, unknown&gt;) ?? new Map();
+      const id = `ORD-${store.size + 1}`;
+      const record = { id, ...(req.body as object), status: "CREATED" };
+      store.set(id, record);
+      state.set(ORDERS_KEY, store);          // persist into shared state
+      return { status: 201, body: record };
+    },
+  })
+  .stub({
+    id: "get-order",
+    when: { method: "GET", path: "/orders/:id" },
+    respond: (_req, state: Map&lt;string, unknown&gt;): MockResponse =&gt; {
+      const params = (state.get(PARAMS_KEY) ?? {}) as Record&lt;string, string&gt;;
+      const store = (state.get(ORDERS_KEY) as Map&lt;string, unknown&gt;) ?? new Map();
+      const record = store.get(params.id);
+      return record ? { status: 200, body: record } : { status: 404, body: { error: "not found" } };
+    },
+  });
+
+const created = server.handle({ method: "POST", path: "/orders", body: { sku: "PROD-1", qty: 2 } });
+console.log("POST /orders -&gt;", created.status, JSON.stringify(created.body));
+
+const read = server.handle({ method: "GET", path: "/orders/ORD-1" });   // state persisted
+console.log("GET /orders/ORD-1 -&gt;", read.status, JSON.stringify(read.body));
+
+console.log("verify POST /orders?", server.verify({ method: "POST", path: "/orders" }));
+console.log("verify DELETE anywhere?", server.verify({ method: "DELETE" }));</code></pre>
+    <p class="lead">Output:</p>
+    <pre>POST /orders -&gt; 201 {"id":"ORD-1","sku":"PROD-1","qty":2,"status":"CREATED"}
+GET /orders/ORD-1 -&gt; 200 {"id":"ORD-1","sku":"PROD-1","qty":2,"status":"CREATED"}
+verify POST /orders? true
+verify DELETE anywhere? false</pre>
+  </div>
+</section>
+
 <footer><div class="wrap"><p>sap-mock · MIT License · © 2026 Aliaksandr Tsviatkou<br/>Part of a backend tooling suite for SAP Commerce Cloud.</p></div></footer>
 </body>
 </html>
